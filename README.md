@@ -35,6 +35,19 @@ def test_cluster(twinport_factory):
     ...
 ```
 
+Use `twinport_session_factory` in session-scoped fixtures. Its ports stay
+reserved until the end of the session, so prefer `twinport_factory` in tests:
+
+```python
+from pytest import fixture
+
+
+@fixture(scope="session")
+def cluster(twinport_session_factory):
+    ports = [twinport_session_factory() for _ in range(3)]
+    ...
+```
+
 Use `lease_port()` for any other fixture scope, or outside of fixtures. Stop the
 server inside the `with` block, so that it stops before the port is released:
 
@@ -241,6 +254,10 @@ These solve neighboring problems:
 ## Changelog
 
 ### Unreleased
+
+- New `twinport_session_factory` fixture, a factory whose ports stay reserved
+  until the end of the session, for session-scoped fixtures.
+- The factories return a named function instead of a lambda.
 
 - Requires pytest 7.3.2 or newer. Older versions don't run on Python 3.14 and
   newer.

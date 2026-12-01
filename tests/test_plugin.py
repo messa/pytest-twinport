@@ -1,3 +1,6 @@
+from socket import socket
+
+
 def test_twinport_fixture_holds_the_port_during_the_test(pytester):
     pytester.makepyfile(
         """
@@ -87,3 +90,52 @@ def test_lease_port_supports_custom_fixture_scopes(pytester):
         """
     )
     pytester.runpytest().assert_outcomes(passed=2)
+
+
+def test_session_factory_holds_ports_until_the_end_of_the_session(pytester):
+    pytester.makepyfile(
+        """
+        from socket import socket
+
+        from pytest import fixture, raises
+
+
+        ports = []
+
+
+        @fixture(scope="session")
+        def cluster(twinport_session_factory):
+            return [twinport_session_factory() for _ in range(3)]
+
+
+        def test_first(cluster):
+            ports.extend(cluster)
+            assert len(set(ports)) == 3
+
+
+        def test_second():
+            for port in ports:
+                with socket() as sock, raises(OSError):
+                    sock.bind(("127.0.0.1", port - 1))
+
+
+        def test_zz_write_ports(pytestconfig):
+            pytestconfig.rootpath.joinpath("ports.txt").write_text(" ".join(map(str, ports)))
+        """
+    )
+    pytester.runpytest("-p", "no:randomly").assert_outcomes(passed=3)
+    for port in map(int, pytester.path.joinpath("ports.txt").read_text().split()):
+        with socket() as sock:
+            sock.bind(("127.0.0.1", port - 1))
+
+
+def test_factories_are_named_functions(pytester):
+    pytester.makepyfile(
+        """
+        def test_names(twinport_factory, twinport_session_factory):
+            assert twinport_factory.__name__ == "lease_twinport"
+            assert twinport_session_factory.__name__ == "lease_twinport"
+            assert twinport_factory.__doc__
+        """
+    )
+    pytester.runpytest().assert_outcomes(passed=1)
