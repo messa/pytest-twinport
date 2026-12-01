@@ -13,6 +13,8 @@ jobs:
   lint:
     name: Lint and type check
     runs-on: ubuntu-latest
+    env:
+      UV_LOCKED: 1 # fail when uv.lock is out of date
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -30,6 +32,8 @@ jobs:
   test:
     name: ${{ matrix.os }}, Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
+    env:
+      UV_LOCKED: 1 # fail when uv.lock is out of date
     timeout-minutes: 10
     strategy:
       fail-fast: false

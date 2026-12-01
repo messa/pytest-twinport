@@ -48,7 +48,7 @@ def cluster(twinport_session_factory):
     ...
 ```
 
-Use `lease_port()` for any other fixture scope, or outside of fixtures. Stop the
+Use `lease_port()` in fixtures of other scopes, or outside of fixtures. Stop the
 server inside the `with` block, so that it stops before the port is released:
 
 ```python
@@ -56,7 +56,7 @@ from pytest import fixture
 from pytest_twinport import lease_port
 
 
-@fixture(scope="session")
+@fixture(scope="module")
 def server():
     with lease_port() as port:
         process = start_server(port=port)
@@ -199,13 +199,17 @@ uv run scripts/stress.py
 
 ## Releasing
 
-Set the new version in `pyproject.toml`, move the changes from Unreleased in the
-[changelog](#changelog) to a new section, leave a fresh empty Unreleased section
-above it, and commit it. Publishing a GitHub release then runs the tests, builds
-the package and uploads it to PyPI. The release fails if its tag does not match
-the version:
+Set the new version with `uv version`, which updates `pyproject.toml` and
+`uv.lock`, and set the same `__version__` in `src/pytest_twinport/__init__.py`.
+Move the changes from Unreleased in the [changelog](#changelog) to a new section,
+leave a fresh empty Unreleased section above it, and commit it all. The tests
+fail if `__version__` differs from the package version, and CI fails if `uv.lock`
+is out of date. Publishing a GitHub release then runs the tests, builds the
+package and uploads it to PyPI. The release fails if its tag does not match the
+version:
 
 ```bash
+uv version 0.1.0
 gh release create v0.1.0 --generate-notes
 ```
 
@@ -257,8 +261,7 @@ These solve neighboring problems:
 
 - New `twinport_session_factory` fixture, a factory whose ports stay reserved
   until the end of the session, for session-scoped fixtures.
-- The factories return a named function instead of a lambda.
-
+- New `pytest_twinport.__version__`.
 - Requires pytest 7.3.2 or newer. Older versions don't run on Python 3.14 and
   newer.
 

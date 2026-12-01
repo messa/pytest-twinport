@@ -33,6 +33,7 @@ normal use.
 
 - Build the wheel in CI and run a smoke test from it. The tests now use an
   editable install, so packaging errors show up only at release.
-- Commit `uv.lock`, pin `hatchling` and the `uv` version, and add the `uv`
-  ecosystem to Dependabot. A new ruff or mypy can now block a release with no
-  change in the code.
+- Pin `hatchling` and the `uv` version. A new release of either can block a
+  release with no change in the code.
+- Add the `uv` ecosystem to Dependabot, so that the tools locked in `uv.lock`
+  get updates.
