@@ -72,3 +72,36 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: uv run --no-dev --resolution lowest-direct pytest
+
+  package:
+    name: Build and smoke test the wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          python-version: "3.11"
+      - run: uv build
+      - name: Check that the wheel contains py.typed
+        run: unzip -l dist/*.whl | grep -q 'pytest_twinport/py.typed'
+      # The other jobs use an editable install, which hides packaging errors.
+      # Outside of the checkout, so that the sources can't be imported instead.
+      - name: Run a test with the wheel installed
+        working-directory: ${{ runner.temp }}
+        run: |
+          uv venv smoke
+          uv pip install --python smoke "$GITHUB_WORKSPACE"/dist/*.whl
+          cat > test_smoke.py <<'PY'
+          from pathlib import Path
+
+          import pytest_twinport
+
+
+          def test_installed(twinport, twinport_factory, twinport_session_factory):
+              assert "site-packages" in Path(pytest_twinport.__file__).parts
+              assert len({twinport, twinport_factory(), twinport_session_factory()}) == 3
+          PY
+          smoke/bin/python -m pytest -p no:cacheprovider test_smoke.py

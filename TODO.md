@@ -29,7 +29,5 @@ normal use.
 
 ## CI and release
 
-- Build the wheel in CI and run a smoke test from it. The tests now use an
-  editable install, so packaging errors show up only at release.
 - Pin `hatchling` and the `uv` version. A new release of either can block a
   release with no change in the code.
