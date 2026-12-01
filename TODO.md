@@ -19,8 +19,6 @@ normal use.
 
 ## Tests
 
-- Run the tests with `pytest-xdist` in CI, and add a test using `-n`. The README
-  promises this works, but only manual runs cover it.
 - Test that `with` releases the lease while a reference to it still exists.
 - Test that a missing IPv6 is tolerated.
 - Test that seeding the global random generator does not affect leases.

@@ -52,7 +52,9 @@ jobs:
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           python-version: ${{ matrix.python }}
-      - run: uv run pytest
+      # In parallel, so that the plugin is also used across xdist workers. A fixed
+      # count, so that runs don't depend on the CPUs of the runner.
+      - run: uv run pytest -n 4
 
   lowest-dependencies:
     name: Lowest supported pytest, Python ${{ matrix.python }}
