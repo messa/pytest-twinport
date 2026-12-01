@@ -242,6 +242,9 @@ These solve neighboring problems:
 
 ### Unreleased
 
+- Requires pytest 7.3.2 or newer. Older versions don't run on Python 3.14 and
+  newer.
+
 ### 0.2.0 (2026-11-08)
 
 - Using a released lease in `with` raises `RuntimeError`. It used to return the

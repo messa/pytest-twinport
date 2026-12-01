@@ -36,4 +36,3 @@ normal use.
 - Commit `uv.lock`, pin `hatchling` and the `uv` version, and add the `uv`
   ecosystem to Dependabot. A new ruff or mypy can now block a release with no
   change in the code.
-- Test the lowest supported pytest on the newest Python too.
