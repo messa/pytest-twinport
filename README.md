@@ -259,6 +259,8 @@ These solve neighboring problems:
 
 ### Unreleased
 
+### 0.3.0 (2026-12-01)
+
 - New `twinport_session_factory` fixture, a factory whose ports stay reserved
   until the end of the session, for session-scoped fixtures.
 - New `pytest_twinport.__version__`.
