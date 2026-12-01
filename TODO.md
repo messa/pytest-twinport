@@ -35,5 +35,3 @@ normal use.
   editable install, so packaging errors show up only at release.
 - Pin `hatchling` and the `uv` version. A new release of either can block a
   release with no change in the code.
-- Add the `uv` ecosystem to Dependabot, so that the tools locked in `uv.lock`
-  get updates.
