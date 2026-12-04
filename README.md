@@ -197,14 +197,40 @@ uv run mypy
 uv run scripts/stress.py
 ```
 
+Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/).
+Pull requests are squash merged, so their titles follow it too:
+
+```text
+feat: add the twinport_session_factory fixture
+fix(windows): use SO_EXCLUSIVEADDRUSE for the guard
+feat!: raise RuntimeError when a released lease is used in with
+```
+
+Use `feat` for a new feature and `fix` for a bug fix. Other changes use `docs`,
+`test`, `ci`, `build`, `refactor`, `perf` or `chore`. Mark a breaking change with
+`!` after the type, or with a `BREAKING CHANGE:` footer.
+
+## Versioning
+
+Versions follow [Semantic Versioning](https://semver.org/). The public API is
+what this README documents: the fixtures, `lease_port()`, `PortLease`,
+`NoFreePortError`, `__version__` and `TWINPORT_RANGE`. Modules whose names start
+with an underscore are private.
+
+Before 1.0.0, a breaking change or a new feature raises the minor version, and a
+fix raises the patch version. From 1.0.0 on, a breaking change raises the major
+version, a new feature the minor version and a fix the patch version.
+
 ## Releasing
 
-Set the new version with `uv version`, which updates `pyproject.toml` and
-`uv.lock`, and set the same `__version__` in `src/pytest_twinport/__init__.py`.
-Move the changes from Unreleased in the [changelog](#changelog) to a new section,
-leave a fresh empty Unreleased section above it, and commit it all. The tests
-fail if `__version__` differs from the package version, and CI fails if `uv.lock`
-is out of date. Publishing a GitHub release then runs the tests, builds the
+Choose the new version by the commits since the last release, as described in
+[Versioning](#versioning). Set it with `uv version`, which updates
+`pyproject.toml` and `uv.lock`, and set the same `__version__` in
+`src/pytest_twinport/__init__.py`. Move the changes from Unreleased in the
+[changelog](#changelog) to a new section, leave a fresh empty Unreleased section
+above it, and commit it all as `chore(release): X.Y.Z`. The tests fail if
+`__version__` differs from the package version, and CI fails if `uv.lock` is out
+of date. Publishing a GitHub release then runs the tests, builds the
 package and uploads it to PyPI. The release fails if its tag does not match the
 version:
 
